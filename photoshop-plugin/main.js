@@ -2502,8 +2502,8 @@ function getJpegInfoFromBytes(bytes) {
   let height = 0;
   if (!bytes || bytes.length < 24 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
     if (bytes && bytes.length >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
-      width = (bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19];
-      height = (bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23];
+      width = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+      height = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
     }
     return { orientation, width, height };
   }
@@ -2575,7 +2575,7 @@ function extractExifThumbAndMeta(arrayBuffer) {
   const isPortrait = h > 0 && w > 0 ? h > w : (orientation === 5 || orientation === 6 || orientation === 7 || orientation === 8);
 
   if (bytes.length < 20 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
-    return { thumbBytes: null, orientation, isPortrait };
+    return { thumbBytes: null, orientation, isPortrait, width: w, height: h };
   }
 
   let offset = 2;
@@ -2609,13 +2609,13 @@ function extractExifThumbAndMeta(arrayBuffer) {
           }
         }
         if (thumbEnd > thumbStart + 1000) {
-          return { thumbBytes: bytes.slice(thumbStart, thumbEnd), orientation, isPortrait };
+          return { thumbBytes: bytes.slice(thumbStart, thumbEnd), orientation, isPortrait, width: w, height: h };
         }
       }
     }
     offset += segLen;
   }
-  return { thumbBytes: null, orientation, isPortrait };
+  return { thumbBytes: null, orientation, isPortrait, width: w, height: h };
 }
 
 const blobUrlCache = new Map();
@@ -2727,6 +2727,46 @@ function measureImageDimensionsViaUrl(srcUrl) {
   });
 }
 
+async function detectPhotoOrientation(itemObj) {
+  if (!itemObj || !itemObj.entry) return null;
+  const lowerName = String(itemObj.entry.name || "").toLowerCase();
+  let orientation = Number(itemObj.orientation) || 1;
+  let width = 0;
+  let height = 0;
+
+  // Read JPEG/PNG headers first: this is fast and accounts for EXIF rotations
+  // that make the displayed dimensions differ from the stored pixel dimensions.
+  if (/\\.(jpe?g|png)$/.test(lowerName)) {
+    try {
+      const buf = await itemObj.entry.read({ format: uxp.storage.formats.binary });
+      const info = getJpegInfoFromBytes(new Uint8Array(buf));
+      orientation = info.orientation || 1;
+      width = info.width || 0;
+      height = info.height || 0;
+    } catch (_) {}
+  }
+
+  // TIFF/WebP and malformed/metadata-stripped JPEGs fall back to actual decoded
+  // dimensions from the same image source used by the gallery preview.
+  if (!(width > 0 && height > 0)) {
+    try {
+      const url = await getThumbObjectUrl(itemObj);
+      const dims = await measureImageDimensionsViaUrl(url);
+      width = dims.w;
+      height = dims.h;
+      // Browser-decoded dimensions already reflect display orientation.
+      if (width > 0 && height > 0) orientation = 1;
+    } catch (_) {}
+  } else if ([5, 6, 7, 8].includes(orientation)) {
+    [width, height] = [height, width];
+  }
+
+  if (!(width > 0 && height > 0)) return null;
+  let isPortrait = height > width;
+  if (Math.abs(Number(itemObj.manualRot) || 0) % 180 === 90) isPortrait = !isPortrait;
+  return { orientation, isPortrait, width, height };
+}
+
 async function autoFixPortraitOrientations() {
   if (galleryEntries.length === 0) {
     return setStatus("Pehle Photo Browser mein folder load karein.", true);
@@ -2747,42 +2787,20 @@ async function autoFixPortraitOrientations() {
     return setStatus(`${fixedSel} selected photos 90° rotate karke Portrait/Orientation update kar diya!`);
   }
 
-  // Warna saari loaded photos ka EXIF + Image Aspect re-scan karke Portrait photos ko upright Portrait mark karo
+  // Re-read every image type; older metadata cache may have stored the wrong
+  // orientation, and TIFF/WebP do not carry JPEG SOF dimensions.
   setStatus(`EXIF & Portrait check chal raha hai (${galleryEntries.length} photos)...`);
   let autoConverted = 0;
   let totalPortrait = 0;
 
   for (let i = 0; i < galleryEntries.length; i++) {
     const it = galleryEntries[i];
-    const lowerName = it.entry.name.toLowerCase();
     let changed = false;
-
-    if (lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg") || lowerName.endsWith(".png")) {
-      try {
-        const buf = await it.entry.read({ format: uxp.storage.formats.binary });
-        const info = getJpegInfoFromBytes(new Uint8Array(buf));
-        const ori = info.orientation || 1;
-        let w = info.width || 0;
-        let h = info.height || 0;
-        if (ori === 5 || ori === 6 || ori === 7 || ori === 8) {
-          const tmp = w;
-          w = h;
-          h = tmp;
-        }
-        const exifPortrait = h > 0 && w > 0 ? h > w : (ori === 5 || ori === 6 || ori === 7 || ori === 8);
-        if (it.orientation !== ori || (it.manualRot === 0 && it.isPortrait !== exifPortrait)) {
-          it.orientation = ori;
-          if (!it.manualRot) it.isPortrait = exifPortrait;
-          changed = true;
-        }
-      } catch (_) {}
-    }
-
-    if (!it.manualRot && !it.isPortrait) {
-      const objUrl = await getThumbObjectUrl(it);
-      const dims = await measureImageDimensionsViaUrl(objUrl);
-      if (dims.h > 0 && dims.w > 0 && dims.h > dims.w) {
-        it.isPortrait = true;
+    const detected = await detectPhotoOrientation(it);
+    if (detected) {
+      if (it.orientation !== detected.orientation || it.isPortrait !== detected.isPortrait) {
+        it.orientation = detected.orientation;
+        it.isPortrait = detected.isPortrait;
         changed = true;
       }
     }
@@ -2849,6 +2867,7 @@ async function ensureExplorerThumbnails(folder, imageFiles) {
     let thumbEntry = null;
     let orientation = 1;
     let isPortrait = false;
+    let hasDecodedDimensions = false;
     const lowerName = fileEntry.name.toLowerCase();
 
     const cached = metaCache[fileKey];
@@ -2869,6 +2888,7 @@ async function ensureExplorerThumbnails(folder, imageFiles) {
         const info = extractExifThumbAndMeta(buf);
         orientation = info.orientation || 1;
         isPortrait = !!info.isPortrait;
+        hasDecodedDimensions = info.width > 0 && info.height > 0;
         metaCache[fileKey] = { o: orientation, p: isPortrait, mr: 0 };
         metaDirty = true;
         if (thumbsFolder) {
@@ -2884,6 +2904,16 @@ async function ensureExplorerThumbnails(folder, imageFiles) {
           }
         }
       } catch (_) {}
+    }
+
+    if (!cached && !hasDecodedDimensions) {
+      const detected = await detectPhotoOrientation({ entry: fileEntry, thumbEntry, thumbUrl, orientation, manualRot });
+      if (detected) {
+        orientation = detected.orientation;
+        isPortrait = detected.isPortrait;
+        metaCache[fileKey] = { o: orientation, p: isPortrait, mr: manualRot };
+        metaDirty = true;
+      }
     }
 
     results.push({ entry: fileEntry, folderEntry: folder, thumbEntry, thumbUrl, origFileUrl, orientation, isPortrait, manualRot });
