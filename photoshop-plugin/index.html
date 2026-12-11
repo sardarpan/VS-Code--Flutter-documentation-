@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Auto Sheet Maker v2.0</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="panelRoot" class="app">
+    <div class="header">
+      <div class="title">Auto Sheet Maker v2.0</div>
+      <div class="subtitle">Full-Auto Batch Album &amp; Smart Portrait Engine</div>
+    </div>
+
+    <!-- 1. AUTO SHEET & BATCH ALBUM HERO CARD -->
+    <div id="cardAutoSheet" class="card asm-hero-card">
+      <div class="tpl-loc-row">
+        <span id="lblTemplateFolder" class="tpl-loc-txt" title="Template PSD Folder">Layouts: Not loaded</span>
+        <div style="display:flex; flex-direction:row; align-items:center;">
+          <div id="btnPickTemplateFolder" class="mini-btn asm-mini" title="Template Folder chunein">Folder</div>
+          <div id="btnAddTemplateFolder" class="mini-btn asm-mini-add" style="margin-left:3px;" title="Alag Layout Folder add karein">+ Add</div>
+          <div id="btnResetTemplatePool" class="mini-btn asm-mini-warn" style="margin-left:3px;" title="Used template history reset karein">Reset</div>
+        </div>
+      </div>
+      <div id="tplFoldersList" class="tpl-folders-list" style="display: none;"></div>
+
+      <div class="asm-size-row">
+        <div class="asm-size-chip active" data-w="36" data-h="12" data-dpi="200">12×36</div>
+        <div class="asm-size-chip" data-w="40" data-h="15" data-dpi="200">15×40</div>
+        <div class="asm-size-chip" data-w="18" data-h="12" data-dpi="200">12×18</div>
+        <div class="asm-size-chip" data-custom="1">Custom</div>
+      </div>
+
+      <div class="custom-sheet-row">
+        <div class="cs-field">
+          <span class="cs-lbl">W (in)</span>
+          <input id="inpSheetW" type="number" class="cs-inp" value="36" min="1" max="200" step="0.1" />
+        </div>
+        <div class="cs-field">
+          <span class="cs-lbl">H (in)</span>
+          <input id="inpSheetH" type="number" class="cs-inp" value="12" min="1" max="200" step="0.1" />
+        </div>
+        <div class="cs-field">
+          <span class="cs-lbl">DPI</span>
+          <input id="inpSheetDpi" type="number" class="cs-inp" value="200" min="72" max="1200" step="1" />
+        </div>
+        <div id="btnCreateBlankSheet" class="cs-btn asm-blank-btn" title="Khali sheet banayein">Blank</div>
+      </div>
+
+      <!-- BATCH ALBUM SETTINGS: MIN / MAX PHOTOS + START NO (00 / 01) -->
+      <div class="batch-cfg-row">
+        <div class="cs-field" style="width:24%;">
+          <span class="cs-lbl">Min Pho</span>
+          <input id="inpMinPhotos" type="number" class="cs-inp" value="4" min="1" max="20" step="1" />
+        </div>
+        <div class="cs-field" style="width:24%;">
+          <span class="cs-lbl">Max Pho</span>
+          <input id="inpMaxPhotos" type="number" class="cs-inp" value="8" min="1" max="24" step="1" />
+        </div>
+        <div class="cs-field" style="width:24%;">
+          <span class="cs-lbl">Start No</span>
+          <input id="inpStartNum" type="number" class="cs-inp" value="1" min="0" max="999" step="1" title="Empty folder me 0 (00) ya 1 (01) se shuru karein" />
+        </div>
+        <div class="cs-field" style="width:22%; justify-content:flex-end;">
+          <span id="lblSheetModeHint" class="asm-mode-badge" style="text-align:center;">Spread</span>
+        </div>
+      </div>
+
+      <div class="asm-meta-row">
+        <sp-checkbox id="chkGuides" checked>Center + Safe Guides</sp-checkbox>
+        <div id="btnAutoFixPortraits" class="mini-btn asm-mini" title="Selected/Loaded folder ki portrait photos upright check karein">Fix Portrait</div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:2px;">
+        <div id="btnMakeAutoSheet" class="asm-go-btn" style="width:49%;" title="Sirf selected photos se 1 sheet banayein">⚡ Make 1 Sheet (0)</div>
+        <div id="btnAutoBuildAlbum" class="asm-album-btn" style="width:49%;" title="Photo folder(s) ki saari photos se ek ke baad ek sheets banakar Output Folder mein save karein">🚀 Auto Full Album</div>
+      </div>
+      <div id="btnStopAutoAlbum" class="asm-stop-btn" style="display: none;">■ Stop Auto Album Build</div>
+    </div>
+
+    <!-- 2. QUICK TOOLS BAR -->
+    <div class="quick-bar" style="margin-bottom:5px;">
+      <div id="btnFitToFrame" class="q-btn q-cyan" style="width:19%;" title="Fit photo into frame (fill)">Fit</div>
+      <div id="btnSwapPhotos" class="q-btn q-copper" style="width:19%;" title="Swap 2 photos or frames">Swap</div>
+      <div id="btnBgBlur25" class="q-btn q-emerald" style="width:16%;" title="Blur Sheet Background">BG</div>
+      <div id="btnSarRemoveBg" class="q-btn q-violet" style="width:20%;" title="AI Cutout (Remove Background)">Cutout</div>
+      <div id="btnRotateLeft" class="q-btn q-rot" style="width:10.5%;" title="Rotate Left 90°">↺</div>
+      <div id="btnRotateRight" class="q-btn q-rot" style="width:10.5%;" title="Rotate Right 90°">↻</div>
+    </div>
+
+    <!-- 3. SOFT EDGE & CUSTOM MASKS BAR -->
+    <div class="quick-bar" style="margin-bottom:5px;">
+      <div id="btnSoftEdgeFeather" class="q-btn q-teal" style="width:33%; padding:5px 2px;" title="Photo ya Clipped Frame par Soft Edge Mask">Soft Edge</div>
+      <div id="btnOvalSoftFeather" class="q-btn q-cobalt" style="width:32%; padding:5px 2px;" title="Photo ya Clipped Frame par Oval Soft Mask">Oval Soft</div>
+      <div id="btnToggleCustomMasks" class="q-btn q-indigo" style="width:32%; padding:5px 2px;" title="Brush &amp; Torn Paper Masks kholein">Custom Mask ▾</div>
+    </div>
+
+    <div id="secCustomMasks" class="card card-custom-masks" style="display: none; padding: 6px; margin-bottom: 6px;">
+      <div class="mask-thumb-grid">
+        <div class="mask-thumb-item" data-maskfile="mask_1.png" title="Watercolor Cloud Mask 1"><img src="masks/mask_1.png" alt="Mask 1" /></div>
+        <div class="mask-thumb-item" data-maskfile="mask_2.png" title="Wide Brush Stroke Mask 2"><img src="masks/mask_2.png" alt="Mask 2" /></div>
+        <div class="mask-thumb-item" data-maskfile="mask_3.png" title="Organic Splatter Mask 3"><img src="masks/mask_3.png" alt="Mask 3" /></div>
+        <div class="mask-thumb-item" data-maskfile="mask_4.png" title="Ink Drip Splash Mask 4"><img src="masks/mask_4.png" alt="Mask 4" /></div>
+        <div class="mask-thumb-item" data-maskfile="mask_5.png" title="Dynamic Brush Mask 5"><img src="masks/mask_5.png" alt="Mask 5" /></div>
+        <div class="mask-thumb-item" data-maskfile="mask_6.png" title="Bold Paint Block Mask 6"><img src="masks/mask_6.png" alt="Mask 6" /></div>
+        <div class="mask-thumb-item" data-maskfile="mask_7.png" title="Angled Grunge Splash Mask 7"><img src="masks/mask_7.png" alt="Mask 7" /></div>
+        <div class="mask-thumb-item" data-maskfile="torn_1.png" title="Torn Paper Mask 1 (4-Sided)"><img src="masks/torn_1.png" alt="Torn 1" /></div>
+        <div class="mask-thumb-item" data-maskfile="torn_2.png" title="Torn Paper Mask 2 (Deckled)"><img src="masks/torn_2.png" alt="Torn 2" /></div>
+        <div class="mask-thumb-item" data-maskfile="torn_3.png" title="Torn Paper Mask 3 (Fibrous)"><img src="masks/torn_3.png" alt="Torn 3" /></div>
+        <div class="mask-thumb-item" data-maskfile="torn_4.png" title="Torn Paper Mask 4 (Side Strip)"><img src="masks/torn_4.png" alt="Torn 4" /></div>
+        <div class="mask-thumb-item" data-maskfile="torn_5.png" title="Torn Paper Mask 5 (Horizontal Strip)"><img src="masks/torn_5.png" alt="Torn 5" /></div>
+      </div>
+      <div id="btnCustomMaskFile" class="mask-thumb-file mask-file-full" title="Apne PC se Custom Mask PNG/JPG chunein">+ Custom Mask File (PNG / JPG)</div>
+      <div class="hint" style="margin-top:3px;">Clipped photo par frame mask lagega &amp; border/shadow auto hatega.</div>
+    </div>
+
+    <!-- 4. DUAL BAR: PHOTO BROWSER | DIRECT SAVE PSD -->
+    <div id="cardMidDual" class="card top-dual-card card-gallery panel-tone-ocean">
+      <div class="top-dual-row">
+        <div id="hdrMidBrowser" class="acc-header tone-ocean top-dual-btn active-tab" data-target="secGallery" data-tone="tone-ocean" data-label="Photo Browser">
+          <span class="acc-title">Photo Browser</span>
+          <span class="acc-arrow">▾</span>
+        </div>
+        <div id="btnSavePsdOnly" class="top-dual-btn asm-save-direct-btn" title="Set Folder mein next number ke naam se PSD save karke close karein">Save PSD</div>
+      </div>
+
+      <div id="secGallery" class="acc-body" style="display: block;">
+        <div class="btn-row">
+          <sp-button id="btnPickPhotoFolder" variant="cta" style="width:36%;">Folder</sp-button>
+          <sp-button id="btnAddMoreFolder" variant="primary" style="width:34%;">+ Add</sp-button>
+          <sp-button id="btnToggleViewMode" variant="secondary" style="width:26%;">List</sp-button>
+        </div>
+        <div class="gallery-bar">
+          <span id="lblFolderCount" class="hint" style="margin-top:0;">No folder selected</span>
+          <div style="display:flex; flex-direction:row; align-items:center;">
+            <sp-checkbox id="chkHideUsed" style="margin-right:6px;">Hide Used</sp-checkbox>
+            <div id="btnClearAllFolders" class="mini-btn" style="padding:2px 6px; font-size:9px; display:none;">Clear</div>
+          </div>
+        </div>
+        <div id="folderTreeBox" class="folder-tree-box" style="display: none;"></div>
+        <div id="sizeCtrlBar" class="size-ctrl-bar" style="display: none;">
+          <div style="display:flex; flex-direction:row; align-items:center;">
+            <span class="hint" style="margin-top:0; margin-right:5px;">Size:</span>
+            <div id="btnThumbSm" class="sz-btn" style="margin-right:3px;">S</div>
+            <div id="btnThumbMd" class="sz-btn active" style="margin-right:3px;">M</div>
+            <div id="btnThumbLg" class="sz-btn">L</div>
+          </div>
+          <div id="btnExpandBrowser" class="expand-btn" title="Photo Browser ko bada ya chhota karein">⤢ Expand</div>
+        </div>
+        <div id="multiSelectBar" class="multi-bar" style="display: none;">
+          <div id="btnPlaceMultiPhotos" class="q-btn q-cyan" style="width:72%;">Place Selected (0)</div>
+          <div id="btnClearMultiPhotos" class="mini-btn">Clear</div>
+        </div>
+        <div id="photoGrid" class="photo-grid"></div>
+        <div id="galleryPager" class="pager-row" style="display: none;">
+          <div id="btnPrevPage" class="mini-btn">◀ Prev</div>
+          <span id="lblPageInfo" class="hint" style="margin-top:0;">1 / 1</span>
+          <div id="btnNextPage" class="mini-btn">Next ▶</div>
+          <div id="btnResetUsed" class="mini-btn">Reset</div>
+        </div>
+        <div class="hint" style="margin-top:4px;">Click = Select • Dbl-Click = Place • ↻ = Portrait/Rotate fix</div>
+      </div>
+    </div>
+
+    <!-- 5. BORDER & SHADOW -->
+    <div class="card">
+      <div class="acc-header tone-slate-indigo" data-target="secStyle" data-label="Border & Shadow">
+        <span class="acc-title">Border &amp; Shadow</span>
+        <span class="acc-arrow">▸</span>
+      </div>
+      <div id="secStyle" class="acc-body" style="display: none;">
+        <div class="control-row">
+          <div class="px-stepper">
+            <input id="numBorderSize" type="number" value="12" min="1" max="500" class="px-inp" />
+            <div class="px-arrows">
+              <div id="btnPxUp" class="px-arr-btn" title="Pixel badhayein">▲</div>
+              <div id="btnPxDown" class="px-arr-btn" title="Pixel kam karein">▼</div>
+            </div>
+          </div>
+          <div class="border-color-row">
+            <div class="b-color-btn active" data-bcolor="white" title="White Border" style="background-color:#ffffff; color:#111111;">W</div>
+            <div class="b-color-btn" data-bcolor="gold" title="Royal Gold Border" style="background-color:#d4af37; color:#111111;">Gold</div>
+            <div class="b-color-btn" data-bcolor="cream" title="Cream Border" style="background-color:#fff8e7; color:#111111;">Cream</div>
+            <div class="b-color-btn" data-bcolor="black" title="Black Border" style="background-color:#141414; color:#ffffff;">Blk</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom:4px;">
+          <div id="btnBorderShadow" class="q-btn q-cyan" style="width:49%;">Border + Shadow</div>
+          <div id="btnBorderOnly" class="q-btn q-emerald" style="width:49%;">Border Only</div>
+        </div>
+        <div class="btn-row" style="margin-bottom:2px;">
+          <div id="btnShadowOnly" class="q-btn q-rot" style="width:49%; font-size:9.5px; padding:6px 2px;">Shadow Only</div>
+          <div id="btnClearStyle" class="q-btn q-rose" style="width:49%;">Remove</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. SABSE NICHE: SAVE OUTPUT FOLDER -->
+    <div id="cardOutputBottom" class="card" style="padding:5px 7px; margin-bottom:5px;">
+      <div class="export-out-row" style="margin-bottom:0; border-color:#1d4ed8; background-color:#0f172a;">
+        <span id="lblExportFolder" class="hint" style="margin-top:0; flex:1; overflow:hidden; white-space:nowrap; color:#93c5fd;">Output: Not set</span>
+        <div id="btnSetExportFolder" class="mini-btn asm-mini" style="padding:3px 8px; font-size:9.5px; margin-left:5px;">Set Folder</div>
+      </div>
+    </div>
+
+    <div id="statusBar" class="status">Ready - Layout folder, Photo folder &amp; Output folder chunein</div>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
