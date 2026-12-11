@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f3ee" />
+  <title>Petal &amp; Frame — Wedding Album Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Petal and Frame home"><span class="brand-mark">p<span>f</span></span><span class="brand-copy">petal <i>&amp;</i> frame<small>ALBUM STUDIO</small></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="studio"><span class="nav-icon">▧</span> Album studio <span class="nav-count">3</span></button>
+        <button class="nav-item" data-view="clients"><span class="nav-icon">♧</span> Clients</button>
+        <button class="nav-item" data-view="inspiration"><span class="nav-icon">✳</span> Inspiration</button>
+      </nav>
+      <div class="side-divider"></div>
+      <div class="side-section-title">RECENT ALBUMS <button id="newProjectSide" class="tiny-plus" title="New album">+</button></div>
+      <div class="recent-list">
+        <button class="recent-item selected"><span class="recent-thumb thumb-rose"></span><span><b>Aarav &amp; Meera</b><small>32 pages · Edited today</small></span><i class="status-dot"></i></button>
+        <button class="recent-item"><span class="recent-thumb thumb-blue"></span><span><b>Riya &amp; Kunal</b><small>24 pages · 2 days ago</small></span></button>
+        <button class="recent-item"><span class="recent-thumb thumb-gold"></span><span><b>Diya &amp; Arjun</b><small>40 pages · 1 week ago</small></span></button>
+      </div>
+      <div class="sidebar-bottom"><div class="help-card"><span class="help-spark">✦</span><b>Need a little help?</b><p>Make every page tell their story.</p><button id="tipsButton">Explore design tips <span>↗</span></button></div><button class="profile"><span class="avatar">SK</span><span><b>Studio Kavya</b><small>Pro designer</small></span><span class="profile-dots">···</span></button></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div class="crumbs"><span>Album studio</span><span class="slash">/</span><b>Aarav &amp; Meera</b><span class="saved-indicator"><i></i> All changes saved</span></div><div class="top-actions"><button class="icon-button" title="Notifications">♧<span class="notification-dot"></span></button><button class="top-help" id="topHelp">? <span>Help</span></button><button class="share-button" id="shareButton">↗ <span>Share proof</span></button><button class="export-button" id="exportButton">Export album <span>⌄</span></button></div></header>
+      <section class="project-heading"><div><div class="eyebrow">WEDDING COLLECTION <span>·</span> 2025</div><h1>Aarav <em>&amp;</em> Meera</h1><p class="project-subtitle">A celebration of two hearts, one beautiful story.</p></div><div class="project-meta"><div class="meta-block"><span>ALBUM SIZE</span><b>12 × 12 in</b></div><div class="meta-block"><span>LAST EDITED</span><b>Today, 10:42 AM</b></div><button class="more-button" id="moreButton" aria-label="More album options">···</button></div></section>
+      <div class="studio-layout">
+        <section class="editor-column" aria-label="Album page editor">
+          <div class="editor-toolbar"><div class="page-context"><span class="spread-label">SPREAD 08</span><span class="context-divider"></span><span id="pageTitle">The ceremony</span></div><div class="tools"><button class="tool-btn" id="undoButton" title="Undo">↶</button><button class="tool-btn" id="redoButton" title="Redo">↷</button><span class="tool-divider"></span><button class="tool-btn zoom-btn" id="zoomButton">− <span id="zoomLabel">85%</span> +</button><span class="tool-divider"></span><button class="tool-btn fullscreen-btn" id="fullscreenButton" title="Focus mode">⛶</button></div></div>
+          <div class="canvas-wrap"><div class="spread" id="spread" data-layout="classic"><article class="album-page left-page"><div class="photo photo-ceremony" data-photo="1"><span class="photo-caption">THE PROMISE</span><button class="photo-action" title="Change photo">↗</button></div><div class="page-note"><span class="note-flourish">✳</span><p>“In your smile, I found<br>my favourite place.”</p><small>MEERA · 18 FEBRUARY 2025</small></div><span class="page-number">15</span></article><article class="album-page right-page"><div class="photo photo-couple" data-photo="2"><span class="photo-caption">AARAV &amp; MEERA</span><button class="photo-action" title="Change photo">↗</button></div><div class="photo photo-detail" data-photo="3"><button class="photo-action" title="Change photo">↗</button></div><span class="page-number">16</span></article><div class="gutter"></div></div></div>
+          <div class="canvas-footer"><span><i class="status-dot"></i> Your design is looking lovely</span><span>Drag photos to rearrange <b>·</b> Click text to edit</span></div>
+          <div class="pages-header"><div><h2>Your pages <span id="pageCount">32</span></h2><p>Drag to reorder your story</p></div><button class="add-page-button" id="addPageButton">＋ <span>Add spread</span></button></div>
+          <div class="page-strip" id="pageStrip" aria-label="Album spreads"></div>
+        </section>
+        <aside class="inspector" aria-label="Design controls"><div class="inspector-tabs"><button class="inspector-tab active" data-tab="layout">Layout</button><button class="inspector-tab" data-tab="photos">Photos <span class="tab-count">24</span></button><button class="inspector-tab" data-tab="design">Design</button></div><div class="inspector-content" id="inspectorContent"></div></aside>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="modal-icon">✦</div><h2 id="modalTitle">Share your beautiful work</h2><p id="modalText">Send a private proof link to Aarav &amp; Meera for their feedback.</p><div class="share-link"><span id="shareUrl">petalandframe.studio/proof/aarav-meera</span><button id="copyLink">Copy link</button></div><div class="modal-actions"><button class="secondary-button" id="cancelModal">Maybe later</button><button class="primary-button" id="confirmModal">Done</button></div></section></div>
+  <script src="app.js"></script>
+</body>
+</html>
