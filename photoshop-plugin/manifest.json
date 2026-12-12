@@ -1,0 +1,130 @@
+{
+  "id": "autosht2",
+  "name": "Auto Sheet Maker v2.0",
+  "version": "2.0.0",
+  "main": "index.html",
+  "host": {
+    "app": "PS",
+    "minVersion": "24.0.0"
+  },
+  "manifestVersion": 5,
+  "icons": [
+    {
+      "width": 48,
+      "height": 48,
+      "path": "icons/icon_48.png",
+      "scale": [
+        1,
+        2
+      ],
+      "theme": [
+        "all"
+      ],
+      "species": [
+        "pluginList"
+      ]
+    },
+    {
+      "width": 23,
+      "height": 23,
+      "path": "icons/icon_dark_23.png",
+      "scale": [
+        1,
+        2
+      ],
+      "theme": [
+        "darkest",
+        "dark",
+        "medium"
+      ],
+      "species": [
+        "generic"
+      ]
+    },
+    {
+      "width": 23,
+      "height": 23,
+      "path": "icons/icon_light_23.png",
+      "scale": [
+        1,
+        2
+      ],
+      "theme": [
+        "lightest",
+        "light"
+      ],
+      "species": [
+        "generic"
+      ]
+    }
+  ],
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "autoSheetMakerV2Panel",
+      "label": {
+        "default": "Auto Sheet Maker v2.0"
+      },
+      "minimumSize": {
+        "width": 255,
+        "height": 420
+      },
+      "maximumSize": {
+        "width": 480,
+        "height": 1000
+      },
+      "preferredDockedSize": {
+        "width": 295,
+        "height": 720
+      },
+      "preferredFloatingSize": {
+        "width": 305,
+        "height": 740
+      },
+      "icons": [
+        {
+          "width": 23,
+          "height": 23,
+          "path": "icons/icon_dark_23.png",
+          "scale": [
+            1,
+            2
+          ],
+          "theme": [
+            "darkest",
+            "dark",
+            "medium"
+          ]
+        },
+        {
+          "width": 23,
+          "height": 23,
+          "path": "icons/icon_light_23.png",
+          "scale": [
+            1,
+            2
+          ],
+          "theme": [
+            "lightest",
+            "light"
+          ]
+        },
+        {
+          "width": 23,
+          "height": 23,
+          "path": "icons/icon_dark_23.png",
+          "scale": [
+            1,
+            2
+          ],
+          "theme": [
+            "all"
+          ]
+        }
+      ]
+    }
+  ],
+  "requiredPermissions": {
+    "localFileSystem": "fullAccess"
+  }
+}
